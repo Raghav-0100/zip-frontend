@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ZIP Upload</title>
+</head>
+<body>
+
+<h2>Upload ZIP File</h2>
+
+<input type="file" id="fileInput" />
+<button onclick="uploadFile()">Upload</button>
+
+<p id="result"></p>
+
+<script>
+async function uploadFile() {
+  const file = document.getElementById("fileInput").files[0];
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch("https://zip-backend.onrender.com/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = await res.json();
+  document.getElementById("result").innerHTML =
+    "Download: <a href='" + data.url + "' target='_blank'>Click here</a>";
+}
+</script>
+
+</body>
+</html>
