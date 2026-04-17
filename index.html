@@ -2,38 +2,48 @@
 <html>
 <head>
   <title>Folder Upload</title>
+
+  <!-- JSZip CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
+
 <body>
 
-<h2>Upload Folder as ZIP</h2>
+<h2>Select Folder</h2>
 
 <input type="file" id="folderInput" webkitdirectory multiple />
 <br><br>
-<button onclick="uploadFolder()">Upload Folder</button>
+
+<button onclick="uploadFolder()">Upload</button>
 
 <p id="status"></p>
 
 <script>
 async function uploadFolder() {
-  const files = document.getElementById("folderInput").files;
+  const input = document.getElementById("folderInput");
+  const files = input.files;
 
-  if (files.length === 0) {
+  if (!files || files.length === 0) {
     alert("Please select a folder");
     return;
   }
 
+  console.log("Files selected:", files.length);
+
   const zip = new JSZip();
 
-  // Add all files with folder structure
-  for (let file of files) {
+  // Add files to zip
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
     zip.file(file.webkitRelativePath, file);
   }
 
-  document.getElementById("status").innerText = "Zipping folder...";
+  document.getElementById("status").innerText = "Zipping...";
 
-  // Convert to zip
+  // Create zip file
   const zipBlob = await zip.generateAsync({ type: "blob" });
+
+  console.log("ZIP created");
 
   const formData = new FormData();
   formData.append("file", zipBlob, "folder.zip");
@@ -49,9 +59,10 @@ async function uploadFolder() {
     const data = await res.json();
 
     document.getElementById("status").innerHTML =
-      "Download ZIP: <a href='" + data.url + "' target='_blank'>Click here</a>";
+      "Download: <a href='" + data.url + "' target='_blank'>Click here</a>";
 
   } catch (err) {
+    console.error(err);
     document.getElementById("status").innerText = "Upload failed";
   }
 }
