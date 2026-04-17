@@ -1,31 +1,59 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>ZIP Upload</title>
+  <title>Folder Upload</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 
-<h2>Upload ZIP File</h2>
+<h2>Upload Folder as ZIP</h2>
 
-<input type="file" id="fileInput" />
-<button onclick="uploadFile()">Upload</button>
+<input type="file" id="folderInput" webkitdirectory multiple />
+<br><br>
+<button onclick="uploadFolder()">Upload Folder</button>
 
-<p id="result"></p>
+<p id="status"></p>
 
 <script>
-async function uploadFile() {
-  const file = document.getElementById("fileInput").files[0];
+async function uploadFolder() {
+  const files = document.getElementById("folderInput").files;
+
+  if (files.length === 0) {
+    alert("Please select a folder");
+    return;
+  }
+
+  const zip = new JSZip();
+
+  // Add all files with folder structure
+  for (let file of files) {
+    zip.file(file.webkitRelativePath, file);
+  }
+
+  document.getElementById("status").innerText = "Zipping folder...";
+
+  // Convert to zip
+  const zipBlob = await zip.generateAsync({ type: "blob" });
+
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", zipBlob, "folder.zip");
 
-  const res = await fetch("https://zip-backend.onrender.com/upload", {
-    method: "POST",
-    body: formData,
-  });
+  document.getElementById("status").innerText = "Uploading...";
 
-  const data = await res.json();
-  document.getElementById("result").innerHTML =
-    "Download: <a href='" + data.url + "' target='_blank'>Click here</a>";
+  try {
+    const res = await fetch("https://zip-backend.onrender.com/upload", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await res.json();
+
+    document.getElementById("status").innerHTML =
+      "Download ZIP: <a href='" + data.url + "' target='_blank'>Click here</a>";
+
+  } catch (err) {
+    document.getElementById("status").innerText = "Upload failed";
+  }
 }
 </script>
 
